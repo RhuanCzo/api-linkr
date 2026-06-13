@@ -1,12 +1,11 @@
-import joi from "joi"
-
 export function validateSchema(schema) {
     return (req, res, next) => {
         const { error } = schema.validate(req.body, { abortEarly: false })
-        if(error){
+        if (error) {
             return res.status(422).send(error.details.map(detail => detail.message))
         }
-        console.log("aqui mesmo")
         next()
     }
 }
+
+export default validateSchema
