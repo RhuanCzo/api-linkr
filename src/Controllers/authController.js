@@ -14,7 +14,7 @@ export async function signUp(req, res) {
 
         const passwordHash = bcrypt.hashSync(user.password, 10)
 
-        await db.query(`INSERT INTO users (name, email, password) VALUES ($1, $2, $3);`, [user.name, user.email, passwordHash])
+        await db.query(`INSERT INTO users (name, email, password, image) VALUES ($1, $2, $3, $4);`, [user.name, user.email, passwordHash, user.url])
 
         return res.sendStatus(200)
 
@@ -46,8 +46,9 @@ export async function signIn(req, res) {
         }
         const generateToken = (id) => jwt.sign({ id: id }, process.env.SECRET_JWT, { expiresIn: 86400 })
         const token = generateToken(userExist.rows[0].id)
+        const createSession = await db.query(`INSERT INTO sessions (user_id, token) VALUES ($1, $2);`, [userExist.rows[0].id, token])
 
-        return res.status(200).send({ token })
+        return res.send({ token })
     } catch (err) {
         console.log(err)
         return res.status(500).send(err.message)
